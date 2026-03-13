@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WeedingTime</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        #search {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .schedule-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .time {
+            font-weight: bold;
+            color: #007BFF;
+        }
+        .title {
+            font-size: 1.2em;
+            margin: 5px 0;
+        }
+        .speakers {
+            font-style: italic;
+            color: #555;
+        }
+        .categories {
+            margin-top: 5px;
+        }
+        .category {
+            display: inline-block;
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            margin-right: 5px;
+        }
+        .description {
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+        .break {
+            font-style: italic;
+            text-align: center;
+            color: #888;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>WeedingTime</h1>
+        <h2>A Day of Technical Talks</h2>
+
+        <input type="text" id="search" placeholder="Search by category (e.g., 'AI', 'JavaScript')...">
+
+        <div id="schedule"></div>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "The Future of AI in Web Development",
+                speakers: ["Jane Doe"],
+                categories: ["AI", "WebDev", "FutureTech"],
+                description: "An exploration of how artificial intelligence is shaping the future of web development, from automated coding to intelligent user interfaces."
+            },
+            {
+                title: "Advanced JavaScript: Beyond the Basics",
+                speakers: ["John Smith"],
+                categories: ["JavaScript", "Frontend"],
+                description: "A deep dive into advanced JavaScript concepts such as closures, promises, and async/await to write more efficient and readable code."
+            },
+            {
+                title: "Building Scalable APIs with Node.js",
+                speakers: ["Emily Jones", "Chris Wilson"],
+                categories: ["Node.js", "Backend", "API"],
+                description: "Learn how to design and build RESTful APIs with Node.js and Express that are both scalable and maintainable."
+            },
+            {
+                title: "State Management in Modern Web Apps",
+                speakers: ["Alex Johnson"],
+                categories: ["Frontend", "StateManagement"],
+                description: "A comprehensive overview of state management patterns and libraries like Redux and MobX for complex single-page applications."
+            },
+            {
+                title: "The Rise of Serverless Architectures",
+                speakers: ["Samantha Brown"],
+                categories: ["Serverless", "Cloud", "Backend"],
+                description: "Discover the benefits of serverless computing and learn how to build and deploy applications without managing servers."
+            },
+            {
+                title: "Cybersecurity Best Practices for Developers",
+                speakers: ["Michael Davis", "Sarah Miller"],
+                categories: ["Security", "WebDev"],
+                description: "Essential cybersecurity principles and practices that every web developer should know to protect their applications from common threats."
+            }
+        ];
+
+        function generateSchedule(talks) {
+            const schedule = [];
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0);
+
+            const addMinutes = (date, minutes) => {
+                return new Date(date.getTime() + minutes * 60000);
+            };
+
+            const formatTime = (date) => {
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            };
+
+            for (let i = 0; i < talks.length; i++) {
+                if (i === 3) { // Lunch break after the 3rd talk
+                    const breakStartTime = new Date(currentTime);
+                    const breakEndTime = addMinutes(breakStartTime, 60);
+                    schedule.push({
+                        isBreak: true,
+                        startTime: formatTime(breakStartTime),
+                        endTime: formatTime(breakEndTime),
+                        title: "Lunch Break"
+                    });
+                    currentTime = addMinutes(currentTime, 60);
+                }
+
+                const startTime = new Date(currentTime);
+                const endTime = addMinutes(startTime, 60);
+
+                schedule.push({
+                    ...talks[i],
+                    isBreak: false,
+                    startTime: formatTime(startTime),
+                    endTime: formatTime(endTime)
+                });
+
+                currentTime = addMinutes(endTime, 10); // 10 minute transition
+            }
+            return schedule;
+        }
+
+        function renderSchedule(scheduleData) {
+            const scheduleContainer = document.getElementById('schedule');
+            scheduleContainer.innerHTML = '';
+
+            if (scheduleData.length === 0) {
+                scheduleContainer.innerHTML = '<p style="text-align:center;">No talks match your search.</p>';
+                return;
+            }
+
+            scheduleData.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'schedule-item';
+
+                if (item.isBreak) {
+                    itemDiv.classList.add('break');
+                    itemDiv.innerHTML = `<div class="time">${item.startTime} - ${item.endTime}</div><div>${item.title}</div>`;
+                } else {
+                    itemDiv.innerHTML = `
+                        <div class="time">${item.startTime} - ${item.endTime}</div>
+                        <div class="title">${item.title}</div>
+                        <div class="speakers">${item.speakers.join(', ')}</div>
+                        <div class="categories">
+                            ${item.categories.map(cat => `<span class="category">${cat}</span>`).join('')}
+                        </div>
+                        <div class="description">${item.description}</div>
+                    `;
+                }
+                scheduleContainer.appendChild(itemDiv);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const fullSchedule = generateSchedule(talks);
+            renderSchedule(fullSchedule);
+
+            const searchInput = document.getElementById('search');
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredTalks = talks.filter(talk =>
+                    talk.categories.some(cat => cat.toLowerCase().includes(searchTerm))
+                );
+                const filteredSchedule = generateSchedule(filteredTalks);
+                renderSchedule(filteredSchedule);
+            });
+        });
+
+    </script>
+</body>
+</html>
